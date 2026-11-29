@@ -29,3 +29,51 @@
 .lp-stage-heading>span{font-size:11px;color:#7e8b82}
 @media(max-width:1000px){.lp-stages{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.lp-stages{grid-template-columns:1fr 1fr}.lp-stage-intro,.lp-stage-heading{align-items:flex-start;gap:8px;flex-direction:column}.lp-stage-intro>p{margin:0}.lp-stage-status{display:none}}
+.lp-globe span svg{width:44px;height:44px}
+.lp-lesson-icon{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border-radius:12px;background:#edf6ef;color:#438358}
+.lp-practice-grid button:disabled{opacity:.55;cursor:not-allowed}
+.lp-speaking-question{max-width:650px;margin:36px auto 60px;text-align:center}
+.lp-speaking-question>small,.lp-phrase-card>span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#85928a}
+.lp-speaking-question h2{font:800 25px/1.35 Manrope;margin:12px 0 24px}
+.lp-phrase-card{display:flex;flex-direction:column;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:20px;padding:30px}
+.lp-phrase-card p{margin:0 0 10px;color:#6d7f73;font-size:16px}
+.lp-phrase-card strong{font:800 26px/1.4 Manrope;color:#315b40}
+.lp-phrase-card .lp-sound{margin-top:8px}
+.lp-speaking-tip,.lp-recording p{color:#77867b;font-size:13px;line-height:1.6}
+.lp-recording{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.lp-recording b{font:800 15px Manrope}
+.lp-recording audio{display:block;width:100%;margin:15px auto 0}
+.lp-verification{margin-top:14px;padding:12px;border-radius:10px;background:#f2f5f2;color:#435249;font-size:14px;line-height:1.5}
+.lp-verification.matched{background:#e8f7ea;color:#206c32}
+.lp-verification.retry,.lp-verification.error{background:#fff1e9;color:#904315}
+.lp-next-phrase{margin-top:18px}
+.lp-sound:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:560px){.lp-sidebar nav{grid-template-columns:repeat(3,1fr)}.lp-speaking-question{margin:24px auto}.lp-phrase-card{padding:24px 16px}.lp-phrase-card strong{font-size:22px}}
+
+.lp-app{background:#f8faf6}
+.lp-auth-hero{background:radial-gradient(circle at 85% 20%,#447b60 0,transparent 35%),linear-gradient(145deg,#173e32,#2e604a)}
+.lp-auth-dots{flex-wrap:wrap}
+.lp-welcome{background:linear-gradient(120deg,#e1f1e5,#f4f4e3);border:1px solid #dcebdc;box-shadow:0 12px 35px #305b3210}
+.lp-welcome small{color:#4b815f;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.lp-welcome h2{color:#214b36}
+.lp-language-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:32px 0 14px}
+.lp-language-heading small{font-size:10px;letter-spacing:1.3px;font-weight:800;color:#6b9376}
+.lp-language-heading h3{font:800 21px Manrope;margin:5px 0}
+.lp-language-heading p{margin:0;color:#7a887f;font-size:12px}
+.lp-languages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lp-language{min-width:0;display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e3ebe3;border-radius:16px;background:white;color:var(--ink);text-align:left;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.lp-language:hover{transform:translateY(-2px);box-shadow:0 8px 24px #315b3214}
+.lp-language:focus-visible,.lp-stage:focus-visible{outline:3px solid #94c3a0;outline-offset:2px}
+.lp-language.selected{border-color:#69a77a;background:#f1faf3;box-shadow:0 0 0 2px #69a77a20}
+.lp-language-flag{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;background:#f2f5ee;font-size:25px}
+.lp-language-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.lp-language-copy b{font:800 13px Manrope;overflow-wrap:anywhere}
+.lp-language-copy small{color:#778c7d;font-size:11px}
+.lp-language>svg{flex-shrink:0;color:#88a291}
+.lp-stage{transition:transform .18s,box-shadow .18s}
+.lp-stage:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 24px #315b3214}
+.lp-phrase-card{box-shadow:0 14px 36px #315b320d}
+@media(max-width:1100px){.lp-languages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.lp-sidebar .lp-logo>span{font-size:20px}}
+@media(max-width:650px){.lp-languages{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-language-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:380px){.lp-language{padding:9px;gap:7px}.lp-language-flag{width:34px;height:34px;font-size:21px}.lp-language-copy b{font-size:12px}}

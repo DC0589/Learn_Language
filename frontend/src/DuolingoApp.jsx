@@ -25,13 +25,13 @@ function Auth({ onAuth }) {
       const { data } = await api.post(mode === 'login' ? '/login' : '/register', body)
       localStorage.setItem('linguapath_token', data.token)
       onAuth(data.user)
-    } catch (e) { setError(e.response?.data?.detail || 'Unable to connect to LinguaPath.') }
+    } catch (e) { setError(e.response?.data?.detail || 'Unable to connect to KoeTalk.') }
     finally { setBusy(false) }
   }
-  return <div className="lp-auth"><section className="lp-auth-hero"><div className="lp-logo light"><span>L</span> LinguaPath</div><div className="lp-auth-copy"><small>YOUR DAILY LANGUAGE JOURNEY</small><h1>Learn a language.<br/><em>Open a world.</em></h1><p>Build real confidence with bite-sized lessons, guided speaking, and a learning path made for every level.</p></div><div className="lp-auth-dots"><span>Bonjour</span><span>こんにちは</span><span>Hola</span></div></section>
-    <main className="lp-auth-form"><div className="lp-logo mobile"><span>L</span> LinguaPath</div><div className="lp-form-box"><small>WELCOME TO LINGUAPATH</small><h2>{mode === 'login' ? 'Ready for another lesson?' : 'Start your journey'}</h2><p>{mode === 'login' ? 'Sign in and keep your streak growing.' : 'Create an account to save your progress.'}</p>
+  return <div className="lp-auth"><section className="lp-auth-hero"><div className="lp-logo light"><span>K</span> KoeTalk</div><div className="lp-auth-copy"><small>YOUR DAILY LANGUAGE JOURNEY</small><h1>Learn a language.<br/><em>Open a world.</em></h1><p>Build real confidence with bite-sized lessons, guided speaking, and a learning path made for every level.</p></div><div className="lp-auth-dots"><span>Bonjour</span><span>こんにちは</span><span>Hola</span></div></section>
+    <main className="lp-auth-form"><div className="lp-logo mobile"><span>K</span> KoeTalk</div><div className="lp-form-box"><small>WELCOME TO KOETALK</small><h2>{mode === 'login' ? 'Ready for another lesson?' : 'Start your journey'}</h2><p>{mode === 'login' ? 'Sign in and keep your streak growing.' : 'Create an account to save your progress.'}</p>
       <form onSubmit={submit}>{mode === 'register' && <label>Name<input value={name} onChange={e => setName(e.target.value)} minLength="2" required placeholder="What should we call you?" /></label>}<label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" /></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength="6" required placeholder="At least 6 characters" /></label>{error && <div className="lp-error">{error}</div>}<button className="lp-primary full" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}<ChevronRight size={18}/></button></form>
-      <p className="lp-switch">{mode === 'login' ? 'New to LinguaPath?' : 'Already learning?' } <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p></div></main></div>
+      <p className="lp-switch">{mode === 'login' ? 'New to KoeTalk?' : 'Already learning?' } <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>{mode === 'login' ? 'Create account' : 'Sign in'}</button></p></div></main></div>
 }
 
 export default function DuolingoApp() {
@@ -94,7 +94,7 @@ export default function DuolingoApp() {
     try { await refresh() } catch (e) { setError(e.response?.data?.detail || 'Your lesson was saved, but your progress could not be refreshed.') }
   }
 
-  if (loading) return <div className="lp-loading"><div className="lp-loader">L</div><span>Preparing your language journey…</span></div>
+  if (loading) return <div className="lp-loading"><div className="lp-loader">K</div><span>Preparing your language journey…</span></div>
   if (!user) return <Auth onAuth={u => { setUser(u); load() }} />
 
   const activeCourse = courses.find(c => c.id === selectedCourse)
@@ -127,7 +127,7 @@ export default function DuolingoApp() {
     unit.lessons.filter(lessonRow => lessonRow.completed).map(lessonRow => ({ ...lessonRow, course }))
   ))
 
-  return <div className="lp-app"><aside className="lp-sidebar"><div className="lp-logo"><span>L</span> LinguaPath</div><nav><button className={view === 'learn' ? 'active' : ''} onClick={() => setView('learn')}><Home/>Learn</button><button className={view === 'practice' ? 'active' : ''} onClick={() => setView('practice')}><Zap/>Practice</button><button className={view === 'voice' ? 'active' : ''} onClick={() => setView('voice')}><Mic/>AI Tutor</button><button className={view === 'profile' ? 'active' : ''} onClick={() => setView('profile')}><Trophy/>Profile</button></nav><button className="lp-logout" onClick={logout}>Sign out</button></aside>
+  return <div className="lp-app"><aside className="lp-sidebar"><div className="lp-logo"><span>K</span> KoeTalk</div><nav><button className={view === 'learn' ? 'active' : ''} onClick={() => setView('learn')}><Home/>Learn</button><button className={view === 'practice' ? 'active' : ''} onClick={() => setView('practice')}><Zap/>Practice</button><button className={view === 'voice' ? 'active' : ''} onClick={() => setView('voice')}><Mic/>AI Tutor</button><button className={view === 'profile' ? 'active' : ''} onClick={() => setView('profile')}><Trophy/>Profile</button></nav><button className="lp-logout" onClick={logout}>Sign out</button></aside>
     <main className="lp-main"><header className="lp-topbar"><div><small>{view === 'lesson' ? 'LESSON' : 'YOUR JOURNEY'}</small><h1>{view === 'lesson' ? lesson?.title : view === 'voice' ? 'AI conversation' : view === 'practice' ? 'Practice' : view === 'profile' ? 'Your profile' : 'Good to see you'}</h1></div><div className="lp-stats"><span className="streak"><Flame/> {stats.streak || 0}</span><span className="xp"><Zap/> {stats.xp || 0} XP</span><span className="hearts"><Heart/> {hearts}</span></div></header>
       {error && <div className="lp-error banner"><span>{error}</span><button onClick={() => setError('')}><X size={16}/></button></div>}
       {view === 'learn' && !activeCourse && <><section className="lp-welcome"><div><small>DAILY GOAL · 20 XP</small><h2>Your Japanese journey<br/>starts one lesson at a time.</h2><p>Move through five stages, from your first kana to advanced Japanese.</p><div className="lp-daily"><span><b>{dailyXp}</b> / 20 XP today</span><div><i style={{ width: `${Math.min(100, dailyXp * 5)}%` }}/></div></div></div><div className="lp-globe"><span>あ</span><i>こんにちは</i><b>日本語</b></div></section>

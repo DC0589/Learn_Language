@@ -115,7 +115,7 @@ export default function VoiceTutor({ api, onBack }) {
     <button className="back-link" onClick={() => { endConversation(); onBack() }}>← Back to courses</button>
     <div className="voice-hero">
       <div className="voice-hero-icon"><Bot size={30}/></div>
-      <span className="eyebrow">LINGUAPATH LOCAL AI SPEAKING PARTNER</span>
+      <span className="eyebrow">KOETALK LOCAL AI SPEAKING PARTNER</span>
       <h2>Speak. Listen. Improve.</h2>
       <p>Practice aloud with a local AI tutor. Your speech is processed on this computer; no paid AI API is used.</p>
     </div>
@@ -127,7 +127,7 @@ export default function VoiceTutor({ api, onBack }) {
       <div className="voice-chat-head"><div><b>Your conversation</b><small>{status === 'recording' ? 'Recording your voice…' : status === 'thinking' ? 'Local AI is thinking…' : isActive ? 'Conversation active · Speak when ready' : 'Ready when you are'}</small></div><span className={`voice-status ${status}`}>{status === 'recording' ? 'RECORDING' : status === 'thinking' ? 'THINKING' : isActive ? 'ACTIVE' : 'OFFLINE'}</span></div>
       <div className="voice-messages">
         {messages.length === 0 && <div className="voice-empty"><Volume2 size={28}/><b>Your tutor will speak first</b><span>Choose French or Japanese and your level, then start a conversation.</span></div>}
-        {messages.map(m => <div className={`voice-message ${m.role}`} key={m.id}><span className="voice-message-icon">{m.role === 'assistant' ? <Bot size={17}/> : <User size={17}/>}</span><div><small>{m.role === 'assistant' ? 'LINGUAPATH AI' : 'YOU'}</small><p>{m.text}</p></div></div>)}
+        {messages.map(m => <div className={`voice-message ${m.role}`} key={m.id}><span className="voice-message-icon">{m.role === 'assistant' ? <Bot size={17}/> : <User size={17}/>}</span><div><small>{m.role === 'assistant' ? 'KOETALK AI' : 'YOU'}</small><p>{m.text}</p></div></div>)}
         <div ref={messagesEndRef}/>
       </div>
       {lastCorrection && <div className="voice-correction"><b>Learning tip</b><p>{lastCorrection.correction}</p>{lastCorrection.explanation && <small>{lastCorrection.explanation}</small>}</div>}

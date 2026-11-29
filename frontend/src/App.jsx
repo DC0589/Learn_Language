@@ -22,8 +22,8 @@ function Auth({onAuth}) {
     finally{setBusy(false)}
   }
   return <div className="auth-shell">
-    <div className="auth-art"><div className="brand light"><span className="brand-mark">L</span> linguapath</div><div className="art-copy"><span className="eyebrow">A LITTLE PRACTICE, EVERY DAY</span><h1>Make room for<br/><em>a new language.</em></h1><p>Short lessons. Real progress. Learn French and Japanese at your own pace.</p><div className="art-orbs"><span>Bonjour!</span><span>こんにちは</span><span>ありがとう</span></div></div><div className="art-footer">YOUR NEXT CHAPTER STARTS HERE</div></div>
-    <div className="auth-panel"><div className="auth-mobile brand"><span className="brand-mark">L</span> linguapath</div><div className="auth-card"><span className="eyebrow">{mode==='login'?'WELCOME BACK':'GET STARTED'}</span><h2>{mode==='login'?'Sign in to learn':'Create your account'}</h2><p className="muted">{mode==='login'?'Your next lesson is waiting for you.':'Start your French or Japanese learning journey.'}</p>
+    <div className="auth-art"><div className="brand light"><span className="brand-mark">K</span> KoeTalk</div><div className="art-copy"><span className="eyebrow">A LITTLE PRACTICE, EVERY DAY</span><h1>Make room for<br/><em>a new language.</em></h1><p>Short lessons. Real progress. Learn French and Japanese at your own pace.</p><div className="art-orbs"><span>Bonjour!</span><span>こんにちは</span><span>ありがとう</span></div></div><div className="art-footer">YOUR NEXT CHAPTER STARTS HERE</div></div>
+    <div className="auth-panel"><div className="auth-mobile brand"><span className="brand-mark">K</span> KoeTalk</div><div className="auth-card"><span className="eyebrow">{mode==='login'?'WELCOME BACK':'GET STARTED'}</span><h2>{mode==='login'?'Sign in to learn':'Create your account'}</h2><p className="muted">{mode==='login'?'Your next lesson is waiting for you.':'Start your French or Japanese learning journey.'}</p>
       <form onSubmit={submit}>
         {mode==='register'&&<label>Your name<input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Alex" required minLength="2"/></label>}
         <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" required/></label>
@@ -31,7 +31,7 @@ function Auth({onAuth}) {
         {error&&<div className="error">{error}</div>}
         <button className="primary full" disabled={busy}>{busy?'Please wait…':mode==='login'?'Sign in':'Create account'} <ChevronRight size={18}/></button>
       </form>
-      <p className="switch-auth">{mode==='login'?"New to LinguaPath?":"Already have an account?"} <button onClick={()=>{setMode(mode==='login'?'register':'login');setError('')}}>{mode==='login'?'Create an account':'Sign in'}</button></p>
+      <p className="switch-auth">{mode==='login'?"New to KoeTalk?":"Already have an account?"} <button onClick={()=>{setMode(mode==='login'?'register':'login');setError('')}}>{mode==='login'?'Create an account':'Sign in'}</button></p>
       <div className="secure-note"><ShieldCheck size={15}/> Your learning progress is saved locally.</div>
     </div></div>
   </div>
@@ -57,7 +57,7 @@ function App(){
   const activeCourse=courses.find(c=>c.id===selected)
   const completedPct=progress.total_lessons?Math.round(progress.completed_count/progress.total_lessons*100):0
   return <div className="app-shell">
-    <aside className="sidebar"><div className="brand"><span className="brand-mark">L</span> linguapath</div><div className="side-label">YOUR LEARNING</div><button className={`nav-item ${view==='home'||view==='course'||view==='lesson'||view==='complete'?'active':''}`} onClick={()=>{setView('home');setLesson(null);setSelected(null)}}><BookOpen size={18}/> My courses</button><button className={`nav-item ${view==='voice'?'active':''}`} onClick={()=>{setView('voice');setLesson(null);setSelected(null)}}><Mic size={18}/> AI voice tutor</button><div className="side-bottom"><div className="mini-profile"><div className="avatar">{user.name[0]?.toUpperCase()}</div><div><b>{user.name}</b><small>Learner</small></div></div><button className="nav-item logout" onClick={logout}><LogOut size={18}/> Sign out</button></div></aside>
+    <aside className="sidebar"><div className="brand"><span className="brand-mark">K</span> KoeTalk</div><div className="side-label">YOUR LEARNING</div><button className={`nav-item ${view==='home'||view==='course'||view==='lesson'||view==='complete'?'active':''}`} onClick={()=>{setView('home');setLesson(null);setSelected(null)}}><BookOpen size={18}/> My courses</button><button className={`nav-item ${view==='voice'?'active':''}`} onClick={()=>{setView('voice');setLesson(null);setSelected(null)}}><Mic size={18}/> AI voice tutor</button><div className="side-bottom"><div className="mini-profile"><div className="avatar">{user.name[0]?.toUpperCase()}</div><div><b>{user.name}</b><small>Learner</small></div></div><button className="nav-item logout" onClick={logout}><LogOut size={18}/> Sign out</button></div></aside>
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">YOUR LANGUAGE JOURNEY</span><h1>{view==='lesson'?lesson?.title:view==='complete'?'Wonderful work!':activeCourse?`${activeCourse.name} course`:'Welcome back'}</h1></div><div className="top-user"><div className="progress-pill"><CheckCircle2 size={16}/>{progress.completed_count} lessons completed</div><div className="avatar">{user.name[0]?.toUpperCase()}</div></div></header>
       {error&&<div className="error banner">{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}

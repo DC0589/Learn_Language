@@ -1,17 +1,24 @@
 from fastapi import FastAPI, HTTPException, Depends, Header, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 import sqlite3, hashlib, secrets, hmac, base64, json, time, os, urllib.request, urllib.error, tempfile
 from datetime import date, timedelta
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Optional
+import unicodedata
 from dotenv import load_dotenv
 from faster_whisper import WhisperModel
+from pykakasi import kakasi
+from opencc import OpenCC
+from speaking_course import build_speaking_course
+from multilingual_course import build_additional_speaking_courses
 
 load_dotenv(Path(__file__).with_name(".env"))
 DB = Path(__file__).with_name("linguapath.db")
 SECRET = b"local-demo-secret-change-this-before-real-deployment"
-app = FastAPI(title="LinguaPath API", version="1.0")
+app = FastAPI(title="KoeTalk API", version="1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -129,7 +136,9 @@ def build_course(lang, name, native, flag, description, levels, banks):
 
 COURSES = [
     build_course("fr","French","Français","🇫🇷","A complete French learning path from beginner to proficient.",FR_LEVELS,FR_BANKS),
-    build_course("ja","Japanese","日本語","🇯🇵","A structured Japanese learning path from beginner to advanced.",JA_LEVELS,JA_BANKS)
+    build_course("ja","Japanese","日本語","🇯🇵","A structured Japanese learning path from beginner to advanced.",JA_LEVELS,JA_BANKS),
+    build_speaking_course(),
+    *build_additional_speaking_courses(),
 ]
 
 def lesson_context(lesson_id):
@@ -256,11 +265,87 @@ def get_whisper_model():
             raise HTTPException(503, f"Could not load local Whisper model: {exc}. Check backend dependencies and available memory.")
     return _whisper_model
 
+_japanese_converter = kakasi()
+_chinese_converter = OpenCC("t2s")
+
+def normalize_japanese(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text)
+    reading = "".join(part["hira"] for part in _japanese_converter.convert(text))
+    return "".join(char for char in reading.lower() if char.isalnum() or char == "ー")
+
+def normalize_speech(text: str, language: str) -> str:
+    if language == "ja":
+        return normalize_japanese(text)
+    text = unicodedata.normalize("NFKC", text).casefold()
+    if language == "zh":
+        text = _chinese_converter.convert(text)
+    elif language in {"es", "fr", "de", "it"}:
+        text = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in text if char.isalnum())
+
+def matches_speaking_phrase(transcript: str, task: dict, language: str = "ja") -> bool:
+    actual = normalize_speech(transcript, language)
+    if not actual:
+        return False
+    if "personalized_parts" in task:
+        prefix, suffix = (normalize_speech(part, language) for part in task["personalized_parts"])
+        return actual.startswith(prefix) and actual.endswith(suffix) and len(actual) > len(prefix) + len(suffix)
+    expected = normalize_speech(task["audio"], language)
+    if len(expected) <= 4:
+        return actual == expected
+    return SequenceMatcher(None, actual, expected, autojunk=False).ratio() >= 0.88
+
+def transcribe_recording(raw: bytes, language: str) -> str:
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".audio") as temp:
+            temp.write(raw)
+            temp_path = temp.name
+        segments, _info = get_whisper_model().transcribe(temp_path, language=language, beam_size=3, vad_filter=True)
+        transcript = " ".join(segment.text.strip() for segment in segments).strip()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(422, "Could not transcribe this recording. Try speaking clearly and record again.") from exc
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+    if not transcript:
+        raise HTTPException(422, "I could not hear any speech. Please try again, speaking a little louder and closer to the microphone.")
+    return transcript
+
+async def read_recording(audio: UploadFile) -> bytes:
+    if audio.content_type and not (audio.content_type.startswith("audio/") or audio.content_type == "application/octet-stream"):
+        raise HTTPException(415, "Please record audio using your browser microphone.")
+    raw = await audio.read(20 * 1024 * 1024 + 1)
+    if not raw or len(raw) > 20 * 1024 * 1024:
+        raise HTTPException(400, "Audio is empty or too large. Please record a shorter message (maximum 20 MB).")
+    return raw
+
+@app.post("/api/speaking/verify")
+async def verify_speaking(
+    lesson_id: str = Form(...),
+    phrase_id: str = Form(...),
+    audio: UploadFile = File(...),
+    user=Depends(current_user),
+):
+    lesson = require_unlocked_lesson(lesson_id, user["id"])
+    task = next((item for item in lesson["tasks"] if item.get("id") == phrase_id and item.get("type") == "speak"), None)
+    if task is None:
+        raise HTTPException(404, "Speaking phrase not found in this lesson.")
+    raw = await read_recording(audio)
+    language = lesson["language"]
+    transcript = await run_in_threadpool(transcribe_recording, raw, language)
+    return {
+        "matched": matches_speaking_phrase(transcript, task, language),
+        "personalized": "personalized_parts" in task,
+    }
+
 def local_tutor_reply(language: str, level: str, transcript: str, history: list):
     language_name = "French" if language == "fr" else "Japanese"
     level_description = {"A1":"beginner", "A2":"elementary", "B1":"intermediate", "B2":"upper-intermediate", "C1":"advanced", "C2":"proficient", "N5":"JLPT N5 beginner", "N4":"JLPT N4 elementary", "N3":"JLPT N3 intermediate", "N2":"JLPT N2 upper-intermediate", "N1":"JLPT N1 advanced"}[level]
     system = (
-        f"You are LinguaPath, a friendly and skilled {language_name} conversation tutor. "
+        f"You are KoeTalk, a friendly and skilled {language_name} conversation tutor. "
         f"The learner's level is {level} ({level_description}). Speak naturally and keep language suitable for that level. "
         f"The main conversation must be in {language_name}. Ask one short follow-up question. "
         "Notice meaningful grammar, vocabulary, word-choice, and sentence-structure errors in the learner's last message. "
@@ -314,29 +399,8 @@ async def voice_chat(
     allowed_levels = {"fr":{"A1","A2","B1","B2","C1","C2"}, "ja":{"N5","N4","N3","N2","N1"}}
     if language not in allowed_levels or level not in allowed_levels[language]:
         raise HTTPException(400, "Choose a valid language and learning level.")
-    if audio.content_type and not (audio.content_type.startswith("audio/") or audio.content_type == "application/octet-stream"):
-        raise HTTPException(415, "Please record audio using your browser microphone.")
-    raw = await audio.read()
-    if not raw or len(raw) > 20 * 1024 * 1024:
-        raise HTTPException(400, "Audio is empty or too large. Please record a shorter message (maximum 20 MB).")
-    suffix = ".webm" if "webm" in (audio.filename or "") or "webm" in (audio.content_type or "") else ".audio"
-    temp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp:
-            temp.write(raw)
-            temp_path = temp.name
-        model = get_whisper_model()
-        segments, _info = model.transcribe(temp_path, language=language, beam_size=3, vad_filter=True)
-        transcript = " ".join(segment.text.strip() for segment in segments).strip()
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(422, f"Could not transcribe this recording. Try speaking clearly for 2–15 seconds. Details: {str(exc)[:180]}")
-    finally:
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
-    if not transcript:
-        raise HTTPException(422, "I could not hear any speech. Please try again, speaking a little louder and closer to the microphone.")
+    raw = await read_recording(audio)
+    transcript = await run_in_threadpool(transcribe_recording, raw, language)
     try:
         parsed_history = json.loads(history)
         if not isinstance(parsed_history, list): parsed_history = []
@@ -349,7 +413,7 @@ async def voice_chat(
 
 @app.get("/")
 def health():
-    return {"message":"LinguaPath API is running"}
+    return {"message":"KoeTalk API is running"}
 
 @app.post("/api/register")
 def register(body: RegisterIn):
@@ -407,7 +471,10 @@ def courses(user=Depends(current_user)):
 @app.get("/api/lessons/{lesson_id}")
 def lesson_detail(lesson_id: str, user=Depends(current_user)):
     lesson = require_unlocked_lesson(lesson_id, user["id"])
-    return {"id":lesson["id"],"title":lesson["title"],"tasks":lesson["tasks"]}
+    result = {"id":lesson["id"],"title":lesson["title"],"tasks":lesson["tasks"]}
+    if "language" in lesson:
+        result.update({key: lesson[key] for key in ("language", "language_name", "voice_locale")})
+    return result
 
 class CompleteIn(BaseModel):
     lesson_id: str
